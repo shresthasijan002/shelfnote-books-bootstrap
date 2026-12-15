@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Responsive viewport settings for mobile, tablet, and desktop layouts -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8" />
+    <title>ShelfNote Books — Catalog &amp; Reading List</title>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <!-- Bootstrap 5.3 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons via CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        /* Custom dark palette and surface tokens */
+        :root {
+            --bg-canvas: #090d16;
+            --bg-surface: #111827;
+            Q --bg-surface-elevated: #172033;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .text-muted-slate {
+            color: var(--text-secondary);
+        }
+
+        .surface-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.875rem;
+        }
+
+        .surface-elevated {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.75rem;
+        }
+
+        /* Book cover art box for rendered cards */
+        .book-art-box {
+            height: 184px;
+            border-bottom: 1px solid var(--border-subtle);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .book-art-box svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Dark-themed form inputs and selects */
+        .form-control,
+        .form-select {
+            background-color: #0d1424;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            border-radius: 0.5rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #0d1424;
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        /* Dark modal styling */
+        .modal-content {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+        }
+
+        .modal-header,
+        .modal-footer {
+            border-color: var(--border-subtle);
+        }
+
+        /* Offset anchor targets beneath the sticky navbar */
+        section[id] {
+            scroll-margin-top: 76px;
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Sticky Responsive Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top border-bottom"
+        style="background-color: rgba(11, 17, 30, 0.94); backdrop-filter: blur(10px); border-color: var(--border-subtle) !important;">
+        <div class="container py-1">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-white" href="#">
+                <i class="bi bi-journal-bookmark-fill text-primary"></i>
+                <span>ShelfNote</span>
+            </a>
+
+            <button class="navbar-toggler border-secondary border-opacity-25" type="button" data-bs-toggle="collapse"
+                data-bs-target="#shelfNoteNav" aria-controls="shelfNoteNav" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="shelfNoteNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#catalog">Catalog</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 d-inline-flex align-items-center gap-2" href="#reading-list">
+                            <span>Reading List</span>
+                            <span id="navListCount" class="badge rounded-pill text-bg-primary">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="#request">Request</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content: Part 1 Hero & Catalog Toolbar -->
+    <main class="flex-grow-1">
+
+        <!-- Hero Section with Featured Book Card -->
+        <header class="py-5 border-bottom"
+            style="border-color: var(--border-subtle) !important; background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 52%);">
+            <div class="container py-3 py-md-4">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <!-- Hero Headline, Subtitle & Primary Actions -->
+                    <div class="col-lg-7">
+                        <span
+                            class="badge text-bg-dark border border-primary border-opacity-50 text-primary mb-3 px-3 py-2 rounded-pill">
+                            <i class="bi bi-book-half me-1"></i> Curated Dark-Mode Book Catalog
+                        </span>
+                        <h1 class="display-5 fw-bold text-white mb-3">
+                            Discover thoughtful books and build your personal reading list.
+                        </h1>
+                        <p class="lead text-muted-slate mb-4">
+                            Browse titles across fiction, software engineering, design, and history. Filter by genre,
+                            search by keyword, save books for later, or request a new release.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="#catalog" class="btn btn-primary btn-lg px-4 py-2 fw-semibold">
+                                <i class="bi bi-collection me-2"></i>Browse Catalog
+                            </a>
+                            <a href="#reading-list" class="btn btn-outline-light btn-lg px-4 py-2">
+                                My List
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Featured Book Preview Card -->
+                    <div class="col-lg-5">
+                        <div class="surface-card p-3 p-sm-4 shadow-sm">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="small fw-semibold text-uppercase text-primary">
+                                    Featured Book
+                                </span>
+                                <span class="badge text-bg-secondary bg-opacity-25 text-light">Tech</span>
+                            </div>
+
+                            <div class="row g-3 align-items-center">
+                                <div class="col-4">
+                                    <div class="surface-elevated overflow-hidden" style="height: 112px;">
+                                        <svg viewBox="0 0 160 220" width="100%" height="100%"
+                                            xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <rect width="160" height="220" fill="#0f2942" />
+                                            <circle cx="122" cy="48" r="34" fill="#38bdf8" fill-opacity="0.22" />
+                                            <rect x="20" y="34" width="120" height="8" rx="4" fill="#7dd3fc" />
+                                            <rect x="20" y="52" width="84" height="6" rx="3" fill="#bae6fd"
+                                                fill-opacity="0.7" />
+                                            <rect x="20" y="96" width="120" height="88" rx="8" fill="#091928"
+                                                stroke="#38bdf8" stroke-opacity="0.4" />
+                                            <line x1="34" y1="120" x2="112" y2="120" stroke="#38bdf8" stroke-width="4"
+                                                stroke-linecap="round" />
+                                            <line x1="34" y1="140" x2="126" y2="140" stroke="#818cf8" stroke-width="4"
+                                                stroke-linecap="round" />
+                                            <line x1="34" y1="160" x2="96" y2="160" stroke="#34d399" stroke-width="4"
+                                                stroke-linecap="round" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <div class="col-8">
+                                    <h2 class="h5 fw-bold text-white mb-1">Clean Systems &amp; Craft</h2>
+                                    <p class="small text-muted-slate mb-2">by Nadia Patel</p>
+                                    <p class="small text-muted-slate mb-3">
+                                        Practical patterns for clean state flow, readable codebases, and steady
+                                        engineering habits.
+                                    </p>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span class="fw-bold text-white">$28.00</span>
+                                        <button type="button" class="btn btn-sm btn-primary" id="featuredAddBtn"
+                                            data-book-id="book-2">
+                                            Add to List
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Catalog Section & Filter Toolbar -->
+        <section id="catalog" class="py-5">
+            <div class="container">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+                    <div>
+                        <h2 class="fw-bold text-white mb-1">Book Catalog</h2>
+                        <p class="text-muted-slate mb-0">Search by title or author, narrow by genre, or sort results.
+                        </p>
+                    </div>
+                    <div id="resultsCount" class="small text-muted-slate">Showing 0 books</div>
+                </div>
+
+                <!-- Search, Genre, Sort & Reset Controls -->
+                <div class="surface-card p-3 p-md-4 mb-4">
+                    <div class="row g-3 align-items-center">
+                        <!-- Search Input -->
+                        <div class="col-12 col-lg-5">
+                            <label for="searchInput" class="visually-hidden">Search books</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 text-muted-slate"
+                                    style="border-color: var(--border-subtle);">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="search" id="searchInput" class="form-control border-start-0 ps-0"
+                                    placeholder="Search title, author, or topic..." />
+                            </div>
+                        </div>
+
+                        <!-- Genre Filter Select -->
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <label for="genreFilter" class="visually-hidden">Filter by genre</label>
+                            <select id="genreFilter" class="form-select" aria-label="Filter by genre">
+                                <option value="All" selected>All Genres</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Tech">Tech</option>
+                                <option value="Design">Design</option>
+                                <option value="History">History</option>
+                            </select>
+                        </div>
+
+                        <!-- Sort Select -->
+                        <div class="col-12 col-sm-6 col-lg-2">
+                            <label for="sortSelect" class="visually-hidden">Sort books</label>
+                            <select id="sortSelect" class="form-select" aria-label="Sort books">
+                                <option value="default" selected>Sort: Default</option>
+                                <option value="title-asc">Title (A-Z)</option>
+                                <option value="price-asc">Price (Low to High)</option>
+                                <option value="price-desc">Price (High to Low)</option>
+                            </select>
+                        </div>
+
+                        <!-- Reset Filters Button -->
+                        <div class="col-12 col-lg-2 d-grid">
+                            <button type="button" id="resetFiltersBtn" class="btn btn-outline-secondary text-light">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty Catalog Grid Target for Part 2 JavaScript Rendering -->
+                <div id="catalogGrid" class="row g-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bootstrap 5.3 JS Bundle via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
