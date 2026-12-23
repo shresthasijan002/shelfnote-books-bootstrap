@@ -298,7 +298,156 @@
                 </div>
 
                 <!-- Empty Catalog Grid Target for Part 2 JavaScript Rendering -->
-                <div id="catalogGrid" class="row g-4"></div>
+                <div id="catalogGrid" class="row g-4">
+                    <!-- Reading List Section -->
+  <section id="reading-list" class="py-5 border-top border-secondary border-opacity-25">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+          <h2 class="h3 fw-bold mb-1">My Reading List</h2>
+          <p class="text-secondary mb-0">Saved books are stored in your browser with <code>localStorage</code>.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div class="bg-dark border border-secondary border-opacity-25 rounded-3 px-3 py-2 text-center">
+            <div class="small text-secondary">Saved</div>
+            <div class="fw-bold fs-5" id="listCount">0</div>
+          </div>
+          <div class="bg-dark border border-secondary border-opacity-25 rounded-3 px-3 py-2 text-center">
+            <div class="small text-secondary">Est. Total</div>
+            <div class="fw-bold fs-5 text-info" id="listTotal">$0.00</div>
+          </div>
+          <button id="clearListBtn" class="btn btn-outline-danger btn-sm" disabled>
+            <i class="bi bi-trash3 me-1"></i>Clear All
+          </button>
+        </div>
+      </div>
+
+      <div id="readingListContainer" class="row g-3"></div>
+    </div>
+  </section>
+
+  <!-- Request a Book Section -->
+  <section id="request" class="py-5 border-top border-secondary border-opacity-25">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="bg-dark border border-secondary border-opacity-25 rounded-4 p-4 p-md-5">
+            <h2 class="h3 fw-bold mb-2">Request a Book</h2>
+            <p class="text-secondary mb-4">Can't find a title you're looking for? Send a request and we'll add it to the catalog.</p>
+
+            <div id="requestAlert" class="alert alert-success d-none" role="alert"></div>
+
+            <form id="requestForm" class="needs-validation" novalidate>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="reqTitle" class="form-label">Book Title</label>
+                  <input type="text" class="form-control bg-black text-light border-secondary" id="reqTitle" placeholder="e.g. Clean Code" required>
+                  <div class="invalid-feedback">Please enter a book title.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="reqAuthor" class="form-label">Author</label>
+                  <input type="text" class="form-control bg-black text-light border-secondary" id="reqAuthor" placeholder="e.g. Robert C. Martin" required>
+                  <div class="invalid-feedback">Please enter the author's name.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="reqGenre" class="form-label">Genre</label>
+                  <select id="reqGenre" class="form-select bg-black text-light border-secondary" required>
+                    <option value="">Choose a genre...</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Programming">Programming</option>
+                    <option value="Mystery">Mystery</option>
+                    <option value="Self-Help">Self-Help</option>
+                    <option value="History">History</option>
+                  </select>
+                  <div class="invalid-feedback">Please select a genre.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="reqEmail" class="form-label">Your Email</label>
+                  <input type="email" class="form-control bg-black text-light border-secondary" id="reqEmail" placeholder="you@example.com" required>
+                  <div class="invalid-feedback">Please enter a valid email address.</div>
+                </div>
+                <div class="col-12">
+                  <label for="reqNotes" class="form-label">Notes (Optional)</label>
+                  <textarea class="form-control bg-black text-light border-secondary" id="reqNotes" rows="3" placeholder="Edition preference, format, etc."></textarea>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-send me-2"></i>Submit Request
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Book Detail Modal -->
+  <div class="modal fade" id="bookDetailModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark text-light border-secondary">
+        <div class="modal-header border-secondary border-opacity-25">
+          <h5 class="modal-title fw-bold" id="modalTitle">Book Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer border-secondary border-opacity-25">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" id="modalToggleListBtn"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="appToast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMessage">Action completed.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-black border-top border-secondary border-opacity-25 py-5 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <h5 class="fw-bold mb-2"><i class="bi bi-journal-bookmark-fill text-primary me-2"></i>ShelfNote</h5>
+          <p class="text-secondary small mb-0">
+            A curated dark-mode book catalog and reading list tracker built with HTML5, Bootstrap 5.3, and vanilla JavaScript.
+          </p>
+        </div>
+        <div class="col-6 col-md-3">
+          <h6 class="fw-semibold mb-3">Quick Links</h6>
+          <ul class="list-unstyled small d-flex flex-column gap-2">
+            <li><a href="#home" class="text-secondary text-decoration-none">Home</a></li>
+            <li><a href="#catalog" class="text-secondary text-decoration-none">Catalog</a></li>
+            <li><a href="#reading-list" class="text-secondary text-decoration-none">Reading List</a></li>
+            <li><a href="#request" class="text-secondary text-decoration-none">Request a Book</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-4">
+          <h6 class="fw-semibold mb-3">Browse Genres</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-outline-secondary footer-genre" data-genre="Sci-Fi">Sci-Fi</button>
+            <button class="btn btn-sm btn-outline-secondary footer-genre" data-genre="Programming">Programming</button>
+            <button class="btn btn-sm btn-outline-secondary footer-genre" data-genre="Mystery">Mystery</button>
+            <button class="btn btn-sm btn-outline-secondary footer-genre" data-genre="Self-Help">Self-Help</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-top border-secondary border-opacity-25 mt-4 pt-3 text-center text-secondary small">
+        &copy; 2026 ShelfNote Books. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+
+
+                </div>
             </div>
         </section>
 
@@ -308,6 +457,359 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
+      <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App Script -->
+  <script>
+    const BOOKS = [
+      {
+        id: 1,
+        title: "Orbital Echoes",
+        author: "Mira Chen",
+        genre: "Sci-Fi",
+        year: 2025,
+        rating: 4.8,
+        price: 18.99,
+        colorA: "#0f2027",
+        colorB: "#2c5364",
+        summary: "When a deep-space relay station begins transmitting forgotten memories, a lone systems engineer must decide whether to mute the signal or decode its origin."
+      },
+      {
+        id: 2,
+        title: "Practical DOM Patterns",
+        author: "David Kim",
+        genre: "Programming",
+        year: 2026,
+        rating: 4.7,
+        price: 29.50,
+        colorA: "#141e30",
+        colorB: "#243b55",
+        summary: "A hands-on guide to building fast, readable frontend interfaces with vanilla JavaScript, event delegation, state management, and clean browser APIs."
+      },
+      {
+        id: 3,
+        title: "The Fog Over Harbor 9",
+        author: "Elena Vance",
+        genre: "Mystery",
+        year: 2024,
+        rating: 4.5,
+        price: 16.00,
+        colorA: "#1f1c2c",
+        colorB: "#4b4453",
+        summary: "An archivist finds a misfiled shipping manifest from 1989 that links three unsolved dockside disappearances to a quiet coastal library."
+      },
+      {
+        id: 4,
+        title: "Small Habits, Steady Code",
+        author: "Rohan Thapa",
+        genre: "Self-Help",
+        year: 2025,
+        rating: 4.9,
+        price: 15.75,
+        colorA: "#134e5e",
+        colorB: "#1f4037",
+        summary: "Practical routines for self-taught developers and creators to stay consistent, finish side projects, and beat tutorial fatigue."
+      },
+      {
+        id: 5,
+        title: "Async Under the Hood",
+        author: "Sofia Alvarez",
+        genre: "Programming",
+        year: 2024,
+        rating: 4.6,
+        price: 24.99,
+        colorA: "#232526",
+        colorB: "#414345",
+        summary: "Demystifies promises, async/await, the event loop, and fetch workflows through clear diagrams and real debugging scenarios."
+      },
+      {
+        id: 6,
+        title: "Glass Meridian",
+        author: "Kenji Sato",
+        genre: "Sci-Fi",
+        year: 2026,
+        rating: 4.4,
+        price: 20.25,
+        colorA: "#1a2a6c",
+        colorB: "#3a1c71",
+        summary: "Inside a sunless megacity powered by tidal glass, two cartographers map an uncharted tunnel that appears only during eclipses."
+      }
+    ];
+
+    const STORAGE_KEY = "shelfnote_reading_list";
+    let readingList = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let currentModalBookId = null;
+
+    // Elements
+    const catalogGrid = document.getElementById("catalogGrid");
+    const searchInput = document.getElementById("searchInput");
+    const genreFilter = document.getElementById("genreFilter");
+    const sortSelect = document.getElementById("sortSelect");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const resultsCount = document.getElementById("resultsCount");
+
+    const readingListContainer = document.getElementById("readingListContainer");
+    const listCount = document.getElementById("listCount");
+    const listTotal = document.getElementById("listTotal");
+    const navListCount = document.getElementById("navListCount");
+    const clearListBtn = document.getElementById("clearListBtn");
+
+    const bookModalEl = document.getElementById("bookDetailModal");
+    const bookModal = new bootstrap.Modal(bookModalEl);
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalToggleListBtn = document.getElementById("modalToggleListBtn");
+
+    const requestForm = document.getElementById("requestForm");
+    const requestAlert = document.getElementById("requestAlert");
+    const toastEl = document.getElementById("appToast");
+    const toastMessage = document.getElementById("toastMessage");
+    const appToast = new bootstrap.Toast(toastEl);
+
+    function showToast(message) {
+      toastMessage.textContent = message;
+      appToast.show();
+    }
+
+    function saveList() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(readingList));
+    }
+
+    function makeCoverSVG(book, height = 180) {
+      return `
+        <svg viewBox="0 0 320 ${height}" width="100%" height="${height}" class="d-block rounded-top" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="grad-${book.id}-${height}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:${book.colorA};stop-opacity:1" />
+              <stop offset="100%" style="stop-color:${book.colorB};stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="${height}" fill="url(#grad-${book.id}-${height})" />
+          <circle cx="275" cy="40" r="65" fill="rgba(255,255,255,0.06)" />
+          <text x="20" y="34" fill="rgba(255,255,255,0.75)" font-size="12" font-family="sans-serif" letter-spacing="1.5">${book.genre.toUpperCase()}</text>
+          <text x="20" y="${height - 46}" fill="#ffffff" font-size="20" font-weight="700" font-family="sans-serif">${book.title}</text>
+          <text x="20" y="${height - 22}" fill="rgba(255,255,255,0.8)" font-size="13" font-family="sans-serif">by ${book.author}</text>
+        </svg>
+      `;
+    }
+
+    function getFilteredBooks() {
+      const query = searchInput.value.trim().toLowerCase();
+      const genre = genreFilter.value;
+      const sortBy = sortSelect.value;
+
+      let filtered = BOOKS.filter(book => {
+        const matchesQuery =
+          book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query) ||
+          book.genre.toLowerCase().includes(query);
+        const matchesGenre = genre === "all" || book.genre === genre;
+        return matchesQuery && matchesGenre;
+      });
+
+      if (sortBy === "price-asc") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortBy === "price-desc") {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sortBy === "rating-desc") {
+        filtered.sort((a, b) => b.rating - a.rating);
+      } else if (sortBy === "title-asc") {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      return filtered;
+    }
+
+    function renderCatalog() {
+      const books = getFilteredBooks();
+      resultsCount.textContent = `${books.length} ${books.length === 1 ? "book" : "books"} shown`;
+
+      if (books.length === 0) {
+        catalogGrid.innerHTML = `
+          <div class="col-12">
+            <div class="text-center py-5 bg-dark border border-secondary border-opacity-25 rounded-4">
+              <i class="bi bi-search fs-1 text-secondary"></i>
+              <h5 class="mt-3">No matching books found</h5>
+              <p class="text-secondary mb-3">Try clearing your search or choosing another genre.</p>
+              <button class="btn btn-outline-light btn-sm" onclick="resetFilters()">Reset Filters</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      catalogGrid.innerHTML = books.map(book => {
+        const isSaved = readingList.includes(book.id);
+        return `
+          <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 bg-dark text-light border-secondary border-opacity-25 shadow-sm">
+              ${makeCoverSVG(book, 175)}
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge text-bg-secondary">${book.genre}</span>
+                  <span class="small text-warning"><i class="bi bi-star-fill me-1"></i>${book.rating}</span>
+                </div>
+                <h5 class="card-title fw-bold mb-1">${book.title}</h5>
+                <p class="text-secondary small mb-2">by ${book.author} &middot; ${book.year}</p>
+                <p class="card-text small text-light text-opacity-75 flex-grow-1">${book.summary}</p>
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary border-opacity-25">
+                  <span class="fw-bold fs-5">$${book.price.toFixed(2)}</span>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-outline-light btn-sm" onclick="openBookModal(${book.id})">Details</button>
+                    <button class="btn ${isSaved ? "btn-success" : "btn-primary"} btn-sm" onclick="toggleReadingList(${book.id})">
+                      <i class="bi ${isSaved ? "bi-bookmark-check-fill" : "bi-bookmark-plus"} me-1"></i>${isSaved ? "Saved" : "Save"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderReadingList() {
+      const savedBooks = BOOKS.filter(book => readingList.includes(book.id));
+      const total = savedBooks.reduce((sum, book) => sum + book.price, 0);
+
+      listCount.textContent = savedBooks.length;
+      if (navListCount) navListCount.textContent = savedBooks.length;
+      listTotal.textContent = `$${total.toFixed(2)}`;
+      clearListBtn.disabled = savedBooks.length === 0;
+
+      if (savedBooks.length === 0) {
+        readingListContainer.innerHTML = `
+          <div class="col-12">
+            <div class="text-center py-4 bg-dark border border-secondary border-opacity-25 rounded-4 text-secondary">
+              <i class="bi bi-bookmark fs-2 d-block mb-2"></i>
+              Your reading list is empty. Save books from the catalog to track them here.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      readingListContainer.innerHTML = savedBooks.map(book => `
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between align-items-center bg-dark border border-secondary border-opacity-25 rounded-3 p-3 gap-3">
+            <div>
+              <h6 class="fw-bold mb-1">${book.title}</h6>
+              <div class="small text-secondary">${book.author} &middot; ${book.genre} &middot; <span class="text-info">$${book.price.toFixed(2)}</span></div>
+            </div>
+            <div class="d-flex gap-2 flex-shrink-0">
+              <button class="btn btn-outline-light btn-sm" onclick="openBookModal(${book.id})">View</button>
+              <button class="btn btn-outline-danger btn-sm" onclick="toggleReadingList(${book.id})">Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleReadingList(bookId) {
+      const book = BOOKS.find(b => b.id === bookId);
+      if (!book) return;
+
+      if (readingList.includes(bookId)) {
+        readingList = readingList.filter(id => id !== bookId);
+        showToast(`Removed "${book.title}" from your reading list.`);
+      } else {
+        readingList.push(bookId);
+        showToast(`Added "${book.title}" to your reading list.`);
+      }
+
+      saveList();
+      renderCatalog();
+      renderReadingList();
+      if (currentModalBookId === bookId) updateModalButton(bookId);
+    }
+
+    function updateModalButton(bookId) {
+      const isSaved = readingList.includes(bookId);
+      modalToggleListBtn.className = isSaved ? "btn btn-success" : "btn btn-primary";
+      modalToggleListBtn.innerHTML = isSaved
+        ? `<i class="bi bi-bookmark-check-fill me-1"></i>Remove from List`
+        : `<i class="bi bi-bookmark-plus me-1"></i>Add to Reading List`;
+    }
+
+    function openBookModal(bookId) {
+      const book = BOOKS.find(b => b.id === bookId);
+      if (!book) return;
+      currentModalBookId = bookId;
+
+      modalTitle.textContent = book.title;
+      modalBody.innerHTML = `
+        <div class="row g-4 align-items-center">
+          <div class="col-md-5">
+            ${makeCoverSVG(book, 240)}
+          </div>
+          <div class="col-md-7">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge text-bg-secondary">${book.genre}</span>
+              <span class="badge text-bg-dark border border-secondary">${book.year}</span>
+              <span class="badge text-bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>${book.rating}</span>
+            </div>
+            <p class="text-secondary mb-2">Author: <strong class="text-light">${book.author}</strong></p>
+            <p class="mb-3">${book.summary}</p>
+            <div class="fs-4 fw-bold text-info">$${book.price.toFixed(2)}</div>
+          </div>
+        </div>
+      `;
+
+      updateModalButton(bookId);
+      modalToggleListBtn.onclick = () => toggleReadingList(bookId);
+      bookModal.show();
+    }
+
+    function resetFilters() {
+      searchInput.value = "";
+      genreFilter.value = "all";
+      sortSelect.value = "default";
+      renderCatalog();
+    }
+
+    // Event Listeners
+    searchInput.addEventListener("input", renderCatalog);
+    genreFilter.addEventListener("change", renderCatalog);
+    sortSelect.addEventListener("change", renderCatalog);
+    resetFiltersBtn.addEventListener("click", resetFilters);
+
+    clearListBtn.addEventListener("click", () => {
+      readingList = [];
+      saveList();
+      renderCatalog();
+      renderReadingList();
+      showToast("Reading list cleared.");
+    });
+
+    document.querySelectorAll(".footer-genre").forEach(btn => {
+      btn.addEventListener("click", () => {
+        genreFilter.value = btn.dataset.genre;
+        renderCatalog();
+        document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    requestForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!requestForm.checkValidity()) {
+        e.stopPropagation();
+        requestForm.classList.add("was-validated");
+        return;
+      }
+
+      const title = document.getElementById("reqTitle").value.trim();
+      requestAlert.textContent = `Thanks! Your request for "${title}" has been received.`;
+      requestAlert.classList.remove("d-none");
+      showToast(`Book request submitted: "${title}"`);
+      requestForm.reset();
+      requestForm.classList.remove("was-validated");
+    });
+
+    // Initial Render
+    renderCatalog();
+    renderReadingList();
+  </script>
 </body>
 
 </html>
